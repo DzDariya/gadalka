@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Гадалка-подсказка — что подарит вам уют сегодня?</title>
+  <meta name="description" content="Маленькая гадалка-подсказка: переверните карту и получите идею, которая подарит уют." />
+  <meta name="theme-color" content="#2c1013" />
+  <link rel="icon" href="logo.png" type="image/png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- Базовая палитра ---------- */
+    :root {
+      --cream: #f7ecd6;
+      --cream-strong: #fdf8ec;
+      --gold: #d9b571;
+      --gold-soft: #e6c98f;
+      --gold-deep: #a4783a;
+      --burgundy: #6b2530;
+      --burgundy-deep: #43141c;
+      --ink: #3c2217;
+      --serif: "Playfair Display", "Georgia", "Times New Roman", serif;
+      --sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    /* ---------- Фон на весь экран ---------- */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      font-family: var(--sans);
+      color: var(--cream);
+      background-color: #21100e;
+      background-image: url("bg-cozy.jpg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    /* Мягкое затемнение поверх фотографии */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg,
+          rgba(24, 12, 10, 0.55) 0%,
+          rgba(24, 12, 10, 0.42) 42%,
+          rgba(14, 7, 6, 0.74) 100%),
+        radial-gradient(85% 70% at 50% 45%,
+          rgba(0, 0, 0, 0) 30%,
+          rgba(10, 5, 4, 0.55) 100%);
+    }
+
+    ::selection {
+      background: rgba(197, 150, 80, 0.35);
+      color: #fff8e8;
+    }
+
+    /* ---------- Логотип ---------- */
+    .brand {
+      position: fixed;
+      top: clamp(10px, 2.2vw, 24px);
+      left: clamp(10px, 2.2vw, 28px);
+      width: clamp(64px, 8.4vw, 104px);
+      height: auto;
+      z-index: 4;
+      opacity: 0.82;
+      filter:
+        drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 18px rgba(214, 170, 96, 0.22));
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ---------- Сцена ---------- */
+    .page {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      justify-content: safe center;
+      gap: clamp(18px, 3vh, 30px);
+      padding: clamp(78px, 12vh, 118px) 18px clamp(26px, 5vh, 46px);
+    }
+
+    /* ---------- Карточка с 3D-переворотом ---------- */
+    .card {
+      position: relative;
+      width: min(462px, 92vw);
+      height: 470px;
+      perspective: 1500px;
+      z-index: 1;
+    }
+
+    /* Тёплое свечение вокруг карты */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -18% -20%;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(closest-side,
+        rgba(255, 215, 150, 0.16),
+        rgba(255, 215, 150, 0) 72%);
+      filter: blur(6px);
+    }
+
+    .card__inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.35, 0.04, 0.18, 1);
+      will-change: transform;
+    }
+
+    .card.is-flipped .card__inner { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(24px, 5vw, 40px) clamp(22px, 4.6vw, 38px);
+      border-radius: 26px;
+      border: 1px solid rgba(214, 172, 104, 0.55);
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.26) inset,
+        0 -18px 30px -22px rgba(90, 45, 20, 0.5) inset,
+        0 30px 55px -25px rgba(0, 0, 0, 0.8),
+        0 70px 110px -55px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Тонкая золотая рамка внутри карты */
+    .face::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: 18px;
+      border: 1px solid rgba(168, 124, 54, 0.32);
+      pointer-events: none;
+    }
+
+    /* Лицевая сторона */
+    .face--front {
+      color: var(--ink);
+      background:
+        radial-gradient(95% 70% at 50% 0%, #fffaf0 0%, rgba(255, 250, 240, 0) 55%),
+        radial-gradient(110% 100% at 50% 118%, #e5cda0 0%, rgba(229, 205, 160, 0) 58%),
+        linear-gradient(165deg, #fcf4e4 0%, #f4e6cb 48%, #ecdcbc 100%);
+    }
+
+    /* Обратная сторона */
+    .face--back {
+      transform: rotateY(180deg);
+      color: var(--cream);
+      background:
+        radial-gradient(85% 60% at 50% -10%, rgba(255, 219, 158, 0.3), rgba(255, 219, 158, 0) 62%),
+        radial-gradient(90% 80% at 50% 120%, #2d0d13 0%, rgba(45, 13, 19, 0) 68%),
+        linear-gradient(160deg, #7a2b35 0%, #5c1d27 45%, #3f121b 100%);
+    }
+
+    .face--back::before { border-color: rgba(230, 196, 140, 0.34); }
+
+    /* ---------- Контент лицевой стороны ---------- */
+    .eyebrow {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.8em;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #c9a05c);
+    }
+
+    .eyebrow::after {
+      background: linear-gradient(270deg, transparent, #c9a05c);
+    }
+
+    .title {
+      margin: 12px 0 0;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.42rem, 4.9vw, 2rem);
+      line-height: 1.14;
+      letter-spacing: 0.005em;
+      color: #5a1f28;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 31ch;
+      font-size: clamp(12px, 2.9vw, 13.5px);
+      line-height: 1.55;
+      color: #7a5b3d;
+    }
+
+    .illu {
+      width: min(234px, 62%);
+      height: auto;
+      margin: clamp(6px, 1.6vh, 14px) 0 clamp(10px, 2vh, 18px);
+      filter: drop-shadow(0 8px 18px rgba(140, 95, 40, 0.16));
+      overflow: visible;
+    }
+
+    /* ---------- Кнопки ---------- */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      margin-top: 18px;
+      padding: 0 30px;
+      border: 1px solid rgba(236, 205, 148, 0.5);
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: clamp(11.5px, 2.6vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fdf3e1;
+      background-color: transparent;
+      background-image: linear-gradient(180deg, #7b2b36 0%, #5f1d27 55%, #4a151d 100%);
+      box-shadow:
+        0 1px 0 rgba(255, 235, 200, 0.28) inset,
+        0 -2px 8px rgba(0, 0, 0, 0.35) inset,
+        0 16px 26px -14px rgba(58, 15, 22, 0.9),
+        0 0 0 1px rgba(120, 50, 40, 0.25);
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(105deg,
+        transparent 38%,
+        rgba(255, 236, 200, 0.34) 50%,
+        transparent 62%);
+      transform: translateX(-120%);
+      transition: transform 0.7s ease;
+    }
+
+    .btn:hover::after { transform: translateX(120%); }
+
+    .btn > * { position: relative; z-index: 2; }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 1px 0 rgba(255, 235, 200, 0.32) inset,
+        0 -2px 8px rgba(0, 0, 0, 0.3) inset,
+        0 22px 32px -16px rgba(58, 15, 22, 0.95);
+    }
+
+    .btn:active { transform: translateY(0) scale(0.985); }
+
+    .btn:focus-visible {
+      outline: 2px solid #e7c88f;
+      outline-offset: 4px;
+    }
+
+    .btn__icon {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      opacity: 0.9;
+    }
+
+    .btn--ghost {
+      margin-top: 0;
+      color: #f7e8cd;
+      background-color: rgba(253, 240, 214, 0.03);
+      background-image: linear-gradient(180deg, rgba(253, 240, 214, 0.16), rgba(253, 240, 214, 0.05));
+      border-color: rgba(230, 196, 140, 0.55);
+      box-shadow:
+        0 1px 0 rgba(255, 240, 214, 0.18) inset,
+        0 14px 24px -16px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn--ghost:hover {
+      background-image: linear-gradient(180deg, rgba(253, 240, 214, 0.24), rgba(253, 240, 214, 0.1));
+    }
+
+    /* ---------- Контент обратной стороны ---------- */
+    .hint-index {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #e0bd83;
+    }
+
+    .hint {
+      margin: clamp(12px, 2.4vh, 20px) 0 0;
+      max-width: 34ch;
+      font-family: var(--serif);
+      font-size: clamp(1.02rem, 0.55vw + 0.82rem, 1.2rem);
+      font-weight: 500;
+      line-height: 1.52;
+      color: #fbefd8;
+      text-wrap: pretty;
+    }
+
+    .rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin: clamp(16px, 3vh, 24px) 0 clamp(14px, 2.4vh, 20px);
+    }
+
+    .rule::before,
+    .rule::after {
+      content: "";
+      height: 1px;
+      width: min(64px, 22%);
+      background: linear-gradient(90deg, transparent, rgba(230, 196, 140, 0.55));
+    }
+
+    .rule::after {
+      background: linear-gradient(270deg, transparent, rgba(230, 196, 140, 0.55));
+    }
+
+    .rule span {
+      width: 6px;
+      height: 6px;
+      transform: rotate(45deg);
+      background: rgba(230, 196, 140, 0.8);
+      box-shadow: 0 0 10px rgba(230, 196, 140, 0.45);
+    }
+
+    /* ---------- Счётчик и прогресс ---------- */
+    .status {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .status__line {
+      margin: 0;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35em;
+      font-size: clamp(12.5px, 3vw, 14px);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: #eedfc6;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .status__num {
+      font-family: var(--serif);
+      font-size: 1.5em;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #f7d99f;
+      min-width: 1ch;
+      text-align: center;
+    }
+
+    .status__num.is-bumping { animation: bump 0.5s ease; }
+
+    @keyframes bump {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+
+    .dots {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      border: 1px solid rgba(232, 203, 150, 0.55);
+      background: transparent;
+      transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .dot.is-on {
+      background: #e8c68a;
+      border-color: #e8c68a;
+      box-shadow: 0 0 12px rgba(232, 198, 138, 0.8);
+    }
+
+    .complete {
+      margin: 2px 0 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(13px, 3vw, 15px);
+      color: #f3dfbd;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .linkish {
+      appearance: none;
+      padding: 2px 4px;
+      border: 0;
+      border-bottom: 1px solid rgba(240, 219, 184, 0.3);
+      background: none;
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(240, 219, 184, 0.72);
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .linkish:hover {
+      color: #f6dfb4;
+      border-color: rgba(246, 223, 180, 0.65);
+    }
+
+    .linkish:focus-visible {
+      outline: 2px solid #e7c88f;
+      outline-offset: 3px;
+    }
+
+    [hidden] { display: none !important; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Режим измерения высоты карты (управляется из JS) */
+    .card.is-measuring .face { bottom: auto; }
+
+    /* ---------- Адаптивность ---------- */
+    @media (max-width: 380px) {
+      .btn {
+        padding: 0 22px;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+      }
+
+      .subtitle { font-size: 11.5px; }
+    }
+
+    @media (max-height: 680px) and (min-width: 431px) {
+      .page { padding-top: 84px; }
+      .illu { width: min(170px, 46%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card__inner { transition-duration: 0.001ms; }
+      .btn::after { display: none; }
+      .status__num.is-bumping { animation: none; }
+    }
+
+    /* iOS: fixed-фон ведёт себя нестабильно */
+    @supports (-webkit-touch-callout: none) {
+      body { background-attachment: scroll; }
+    }
+  </style>
+</head>
+<body>
+  <img class="brand" src="logo.png" alt="Логотип гадалки-подсказки" width="500" height="500" />
+
+  <main class="page">
+    <!-- Карта -->
+    <div class="card" id="card">
+      <div class="card__inner">
+
+        <!-- Лицевая сторона -->
+        <section class="face face--front" aria-label="Карта с вопросом">
+          <p class="eyebrow">Гадалка-подсказка</p>
+          <h1 class="title">Что подарит вам уют сегодня?</h1>
+          <p class="subtitle">Переверните карту — и узнайте, чем согреть этот вечер.</p>
+
+          <svg class="illu" viewBox="0 0 240 170" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e9cd93" />
+                <stop offset="0.5" stop-color="#c69a52" />
+                <stop offset="1" stop-color="#9a6f2e" />
+              </linearGradient>
+              <radialGradient id="illuGlow" cx="50%" cy="42%" r="58%">
+                <stop offset="0" stop-color="#fff6e2" stop-opacity="0.95" />
+                <stop offset="1" stop-color="#fff6e2" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <ellipse cx="120" cy="88" rx="108" ry="74" fill="url(#illuGlow)" />
+
+            <circle cx="120" cy="86" r="65" fill="none" stroke="url(#goldStroke)" stroke-width="1.1" opacity="0.55" />
+            <circle cx="120" cy="86" r="58" fill="none" stroke="url(#goldStroke)" stroke-width="1.1"
+                    stroke-dasharray="0.6 5.4" stroke-linecap="round" opacity="0.8" />
+
+            <!-- пар -->
+            <path d="M112 78c-5-5 4-9 0-15-3-5 2-7 1-11" fill="none" stroke="#b98b47"
+                  stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+            <path d="M129 76c-4-4 4-8 0-14-2-4 2-6 1-9" fill="none" stroke="#b98b47"
+                  stroke-width="1.4" stroke-linecap="round" opacity="0.45" />
+
+            <!-- блюдце и чашка -->
+            <ellipse cx="120" cy="122" rx="34" ry="6.5" fill="none" stroke="url(#goldStroke)" stroke-width="1.5" />
+            <path d="M88 120h14" stroke="url(#goldStroke)" stroke-width="1" opacity="0.35" stroke-linecap="round" />
+            <path d="M97 84h46v12a23 23 0 0 1-46 0Z" fill="#fdf7e9"
+                  stroke="url(#goldStroke)" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M98 88h44" stroke="url(#goldStroke)" stroke-width="1" opacity="0.3" />
+            <path d="M143 89c9 0 12 4.5 12 9.5 0 5.5-4.5 9.5-11 9.5" fill="none"
+                  stroke="url(#goldStroke)" stroke-width="1.7" stroke-linecap="round" />
+
+            <!-- веточки слева и справа -->
+            <path d="M90 116c-5-7-9-12-14-18" fill="none" stroke="url(#goldStroke)"
+                  stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
+            <ellipse cx="81" cy="106" rx="7" ry="3.5" transform="rotate(-42 81 106)"
+                     fill="url(#goldStroke)" opacity="0.85" />
+            <ellipse cx="75" cy="98" rx="6.4" ry="3.2" transform="rotate(-52 75 98)"
+                     fill="url(#goldStroke)" opacity="0.65" />
+
+            <path d="M150 116c5-7 9-12 14-18" fill="none" stroke="url(#goldStroke)"
+                  stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
+            <ellipse cx="159" cy="106" rx="7" ry="3.5" transform="rotate(42 159 106)"
+                     fill="url(#goldStroke)" opacity="0.85" />
+            <ellipse cx="165" cy="98" rx="6.4" ry="3.2" transform="rotate(52 165 98)"
+                     fill="url(#goldStroke)" opacity="0.65" />
+
+            <!-- искры -->
+            <path d="M120 24l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9Z"
+                  fill="url(#goldStroke)" opacity="0.75" />
+            <circle cx="94" cy="58" r="1.4" fill="#b98b47" opacity="0.55" />
+            <circle cx="152" cy="52" r="1.1" fill="#b98b47" opacity="0.45" />
+          </svg>
+
+          <button class="btn" id="flipBtn" type="button">
+            <span>Узнать подсказку</span>
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </section>
+
+        <!-- Обратная сторона -->
+        <section class="face face--back" aria-label="Карта с подсказкой">
+          <p class="hint-index" id="hintIndex">Идея № —</p>
+          <blockquote class="hint" id="hintText"></blockquote>
+
+          <div class="rule" aria-hidden="true"><span></span></div>
+
+          <button class="btn btn--ghost" id="backBtn" type="button">
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Перевернуть обратно</span>
+          </button>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Счётчик найденных идей -->
+    <div class="status">
+      <p class="status__line" aria-live="polite">
+        Найдено идей: <span class="status__num" id="foundCount">0</span> из 7
+      </p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="complete" id="completeNote" hidden>Все идеи найдены — выбирайте любую ✨</p>
+      <button class="linkish" id="resetBtn" type="button" hidden>Начать заново</button>
+    </div>
+  </main>
+
+  <p class="visually-hidden" role="status" id="srStatus"></p>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var HINTS = [
+        "Заварить чай с чабрецом, укутаться в плед и 15 минут просто смотреть в окно, не беря в руки телефон.",
+        "Достать заброшенный проект (недовышитый сюжет, начатый скетчбук или клубок пряжи) и посвятить ему 15 минут без цели закончить.",
+        "Выключить весь свет, зажечь свечу, включить любимый плейлист и просто полежать на диване, слушая музыку.",
+        "Переставить цветок на новое место, где ему будет больше света, и протереть его листья.",
+        "Выключить верхний свет в комнате и включить только торшер или гирлянду — посмотреть, как сразу меняется атмосфера.",
+        "Достать из шкафа любимую, но редко используемую посуду — красивую чашку или блюдце — и выпить из нее утренний кофе или чай.",
+        "Найти в комнате одну вещь, которая стоит не на своем месте, и передвинуть её так, чтобы она радовала глаз."
+      ];
+      var TOTAL = HINTS.length;
+
+      var card = document.getElementById("card");
+      var front = card.querySelector(".face--front");
+      var back = card.querySelector(".face--back");
+      var flipBtn = document.getElementById("flipBtn");
+      var backBtn = document.getElementById("backBtn");
+      var hintIndex = document.getElementById("hintIndex");
+      var hintText = document.getElementById("hintText");
+      var foundCount = document.getElementById("foundCount");
+      var dotsWrap = document.getElementById("dots");
+      var completeNote = document.getElementById("completeNote");
+      var resetBtn = document.getElementById("resetBtn");
+      var srStatus = document.getElementById("srStatus");
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      var found = new Set();
+      var flipped = false;
+      var lockUntil = 0;
+
+      /* Точки прогресса: 7 ромбиков */
+      for (var i = 0; i < TOTAL; i++) {
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        dotsWrap.appendChild(dot);
+      }
+      var dots = Array.prototype.slice.call(dotsWrap.children);
+
+      /* Карта подстраивает высоту под самую длинную из сторон.
+         Высоту заранее проверяем на всех семи подсказках, чтобы карта
+         не «прыгала» при перевороте. */
+      function fitCard() {
+        card.classList.add("is-measuring");
+
+        var savedHint = hintText.textContent;
+        var needed = Math.max(front.offsetHeight, 440);
+
+        for (var h = 0; h < HINTS.length; h++) {
+          hintText.textContent = HINTS[h];
+          needed = Math.max(needed, back.offsetHeight);
+        }
+
+        hintText.textContent = savedHint;
+        card.style.height = needed + "px";
+        card.classList.remove("is-measuring");
+      }
+
+      function applyFaceState() {
+        card.classList.toggle("is-flipped", flipped);
+        front.setAttribute("aria-hidden", flipped ? "true" : "false");
+        back.setAttribute("aria-hidden", flipped ? "false" : "true");
+        front.inert = flipped;
+        back.inert = !flipped;
+      }
+
+      function updateStatus(isNew) {
+        foundCount.textContent = String(found.size);
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle("is-on", found.has(i));
+        });
+
+        var complete = found.size === TOTAL;
+        completeNote.hidden = !complete;
+        resetBtn.hidden = !complete;
+
+        if (isNew) {
+          foundCount.classList.remove("is-bumping");
+          void foundCount.offsetWidth; /* перезапуск анимации */
+          foundCount.classList.add("is-bumping");
+        }
+      }
+
+      function flipTo(next) {
+        if (Date.now() < lockUntil || flipped === next) {
+          return false;
+        }
+        lockUntil = Date.now() + 650;
+        flipped = next;
+        applyFaceState();
+
+        var target = next ? backBtn : flipBtn;
+        var delay = reduceMotion.matches ? 0 : 560;
+        window.setTimeout(function () {
+          if (flipped === next) {
+            target.focus({ preventScroll: true });
+          }
+        }, delay);
+        return true;
+      }
+
+      /* Случайная идея: сначала те, что ещё не попадались */
+      function pickIndex() {
+        var unseen = [];
+        for (var i = 0; i < TOTAL; i++) {
+          if (!found.has(i)) unseen.push(i);
+        }
+        var pool = unseen.length ? unseen : HINTS.map(function (_, idx) { return idx; });
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function showHint(index) {
+        hintIndex.textContent = "Идея № " + (index + 1);
+        hintText.textContent = HINTS[index];
+        srStatus.textContent = "Подсказка " + (index + 1) + " из " + TOTAL + ". " + HINTS[index];
+      }
+
+      flipBtn.addEventListener("click", function () {
+        if (flipped || Date.now() < lockUntil) return;
+
+        var index = pickIndex();
+        var isNew = !found.has(index);
+        found.add(index);
+
+        showHint(index);
+        updateStatus(isNew);
+        flipTo(true);
+      });
+
+      backBtn.addEventListener("click", function () {
+        if (!flipped) return;
+        if (!flipTo(false)) return;
+      });
+
+      resetBtn.addEventListener("click", function () {
+        found.clear();
+        updateStatus(false);
+
+        flipped = false;
+        applyFaceState();
+        lockUntil = Date.now() + 400;
+        fitCard();
+        srStatus.textContent = "Коллекция идей очищена.";
+        flipBtn.focus({ preventScroll: true });
+      });
+
+      /* Начальное состояние */
+      applyFaceState();
+      fitCard();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCard).catch(function () {});
+      }
+
+      var rafId = 0;
+      window.addEventListener("resize", function () {
+        if (rafId) return;
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          fitCard();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
