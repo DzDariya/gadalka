@@ -15,6 +15,10 @@
 [![GitHub](https://img.shields.io/badge/📦_Исходники-GitHub-cccccc?style=flat-square)](https://github.com/DzDariya/gadalka)
 [![Stack](https://img.shields.io/badge/Стек-HTML--CSS--JS-b8a4e0?style=flat-square)](https://github.com/DzDariya/gadalka)
 
+## 📸 Как выглядит
+
+<a href="https://dzdariya.github.io/gadalka/"><img src="assets/preview.png" alt="Гадалка — мини-игра с подсказками для уюта" width="100%"></a>
+
 ## ✨ Возможности
 - Переворот карты с лицевой и обратной сторонами (CSS 3D)
 - Идеи не повторяются, пока не выпадут все семь
